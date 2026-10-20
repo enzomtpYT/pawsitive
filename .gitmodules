@@ -1,12 +1,12 @@
 [submodule "Backend"]
 	path = Backend
-	url = https://github.com/enzomtpYT/HealthPlatform-Backend.git
+	url = https://github.com/enzomtpYT/pawsitive-backend.git
 [submodule "App"]
 	path = App
-	url = https://github.com/enzomtpYT/HealthPlatform-App.git
+	url = https://github.com/enzomtpYT/pawsitive-app.git
 [submodule "Frontend"]
 	path = Frontend
-	url = https://github.com/enzomtpYT/HealthPlatform-Frontend.git
+	url = https://github.com/enzomtpYT/pawsitive-frontend.git
 [submodule "WatchApp"]
 	path = WatchApp
-	url = https://github.com/enzomtpYT/HealthPlatform-WatchApp.git
+	url = https://github.com/enzomtpYT/pawsitive-watchapp.git

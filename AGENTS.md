@@ -1,21 +1,21 @@
-# HealthPlatform Monorepo – Agent Guidelines
+# Pawsitive Monorepo – Agent Guidelines
 
-Welcome to the **HealthPlatform** monorepo. This repository coordinates multiple independent submodules:
+Welcome to the **Pawsitive** monorepo. This repository coordinates multiple independent submodules:
 
 | Submodule | Repository | Description | Specific Agent Rules |
 | :--- | :--- | :--- | :--- |
-| `App/` | [HealthPlatform-App](https://github.com/enzomtpYT/HealthPlatform-App) | Mobile client (Flutter, Material You M3, SQLite) | [`App/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/App/agents.md) |
-| `Backend/` | [HealthPlatform-Backend](https://github.com/enzomtpYT/HealthPlatform-Backend) | Cloud synchronization service (FastAPI, Python 3.12, PostgreSQL 17) | [`Backend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Backend/agents.md) |
-| `Frontend/` | [HealthPlatform-Frontend](https://github.com/enzomtpYT/HealthPlatform-Frontend) | Web dashboard (React 19, M3 Web, IndexedDB) | [`Frontend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Frontend/agents.md) |
-| `WatchApp/` | [HealthPlatform-WatchApp](https://github.com/enzomtpYT/HealthPlatform-WatchApp) | Wearable client | See `WatchApp/` |
+| `App/` | [pawsitive-app](https://github.com/enzomtpYT/pawsitive-app) | Mobile client (Flutter, Material You M3, SQLite) | [`App/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/App/agents.md) |
+| `Backend/` | [pawsitive-backend](https://github.com/enzomtpYT/pawsitive-backend) | Cloud synchronization service (FastAPI, Python 3.12, PostgreSQL 17) | [`Backend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/agents.md) |
+| `Frontend/` | [pawsitive-frontend](https://github.com/enzomtpYT/pawsitive-frontend) | Web dashboard (React 19, M3 Web, IndexedDB) | [`Frontend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend/agents.md) |
+| `WatchApp/` | [pawsitive-watchapp](https://github.com/enzomtpYT/pawsitive-watchapp) | Wearable client | See `WatchApp/` |
 
 ---
 
 ## 1. Submodule Development Rules
 
-1. **App Domain**: When working inside `App/`, **strictly adhere** to all rules and invariants detailed in [`App/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/App/agents.md).
-2. **Backend Domain**: When working inside `Backend/`, **strictly adhere** to all rules and invariants detailed in [`Backend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Backend/agents.md).
-3. **Frontend Domain**: When working inside `Frontend/`, **strictly adhere** to all rules and invariants detailed in [`Frontend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Frontend/agents.md).
+1. **App Domain**: When working inside `App/`, **strictly adhere** to all rules and invariants detailed in [`App/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/App/agents.md).
+2. **Backend Domain**: When working inside `Backend/`, **strictly adhere** to all rules and invariants detailed in [`Backend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/agents.md).
+3. **Frontend Domain**: When working inside `Frontend/`, **strictly adhere** to all rules and invariants detailed in [`Frontend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend/agents.md).
 4. **Git Commits**: Always commit changes inside the respective submodule first, then record the updated submodule commit pointer in the parent repository.
 
 ---
@@ -26,19 +26,19 @@ The stack coordinates 4 container services: `db` (PostgreSQL 17), `minio` (S3 ob
 
 ### Invariant 1: Zero Runtime Frontend Container
 - **NEVER** add a standalone frontend container service to `docker-compose.yml`.
-- The Web Dashboard is compiled during the multi-stage Docker build in [`Backend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Backend/Dockerfile) and mounted directly into the Backend container at `/app/static`.
+- The Web Dashboard is compiled during the multi-stage Docker build in [`Backend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/Dockerfile) and mounted directly into the Backend container at `/app/static`.
 - FastAPI mounts `/app/static` via `StaticFiles(html=True)` with single-page application fallback routing while strictly exempting `/api/`, `/oauth2/`, and `/health`.
 
 ### Invariant 2: Standalone Frontend Dockerfile
-- Always maintain [`Frontend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Frontend/Dockerfile) as an independent multi-stage build (Node 22 + Nginx Alpine) so that users can deploy the web dashboard on an isolated CDN or separate container cluster without requiring the monorepo root.
+- Always maintain [`Frontend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend/Dockerfile) as an independent multi-stage build (Node 22 + Nginx Alpine) so that users can deploy the web dashboard on an isolated CDN or separate container cluster without requiring the monorepo root.
 
 ### Invariant 3: Dual Compose Synchronization
-- Primary configuration is in [`Backend/docker-compose.yml`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Backend/docker-compose.yml) (built with `context: ..`).
-- Root configuration is in [`docker-compose.yml`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/docker-compose.yml) (built with `context: .`).
+- Primary configuration is in [`Backend/docker-compose.yml`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/docker-compose.yml) (built with `context: ..`).
+- Root configuration is in [`docker-compose.yml`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/docker-compose.yml) (built with `context: .`).
 - Whenever services, environment variables, or volume mounts are modified, **both** compose files must be kept strictly synchronized.
 
 ### Invariant 4: Reverse Proxy & Gateway Integrity
-- The Nginx gateway configuration lives at [`Backend/nginx/gateway.conf`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Backend/nginx/gateway.conf).
+- The Nginx gateway configuration lives at [`Backend/nginx/gateway.conf`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/nginx/gateway.conf).
 - It must preserve:
   - WebSocket upgrade headers (`Upgrade $http_upgrade`, `Connection $connection_upgrade`)
   - Long read/send timeouts (`proxy_read_timeout 86400s;`, `proxy_send_timeout 86400s;`) to keep wearable telemetry streams open without disconnects

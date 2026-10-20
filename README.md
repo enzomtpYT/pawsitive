@@ -1,6 +1,6 @@
-# HealthPlatform 🛡️
+# Pawsitive 🛡️
 
-[![Architecture](https://img.shields.io/badge/Architecture-Local--First%20%2B%20LWW%20Sync-003B57)](https://github.com/enzomtpYT/HealthPlatform)
+[![Architecture](https://img.shields.io/badge/Architecture-Local--First%20%2B%20LWW%20Sync-003B57)](https://github.com/enzomtpYT/pawsitive)
 [![Docker Compose](https://img.shields.io/badge/Stack-PostgreSQL%2017%20%2B%20FastAPI%20%2B%20MinIO%20%2B%20Nginx-2496ED?logo=docker&logoColor=white)](https://docker.com)
 [![License](https://img.shields.io/badge/License-Proprietary-red)]()
 
@@ -10,14 +10,14 @@
 
 ## 1. Monorepo Architecture & Submodules
 
-HealthPlatform coordinates multiple independent git repositories wired in as **git submodules**:
+Pawsitive coordinates multiple independent git repositories wired in as **git submodules**:
 
 | Path | Repository | Technology Stack | Purpose |
 | :--- | :--- | :--- | :--- |
-| [`App/`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/App) | [HealthPlatform-App](https://github.com/enzomtpYT/HealthPlatform-App) | Flutter 3.32+, Material You M3, SQLite | Offline-first mobile client for Android & iOS |
-| [`Backend/`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Backend) | [HealthPlatform-Backend](https://github.com/enzomtpYT/HealthPlatform-Backend) | FastAPI, Python 3.12, SQLAlchemy, PostgreSQL 17 | Core synchronization hub, media storage, auth & biometric streaming |
-| [`Frontend/`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Frontend) | [HealthPlatform-Frontend](https://github.com/enzomtpYT/HealthPlatform-Frontend) | React 19, TypeScript, Material Web (M3), IndexedDB | Web dashboard with local-first IndexedDB journal & live telemetry |
-| [`WatchApp/`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/WatchApp) | [HealthPlatform-WatchApp](https://github.com/enzomtpYT/HealthPlatform-WatchApp) | Wearable SDK | Wearable companion for continuous heart rate and biometric sampling |
+| [`App/`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/App) | [pawsitive-app](https://github.com/enzomtpYT/pawsitive-App) | Flutter 3.32+, Material You M3, SQLite | Offline-first mobile client for Android & iOS |
+| [`Backend/`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend) | [pawsitive-backend](https://github.com/enzomtpYT/pawsitive-Backend) | FastAPI, Python 3.12, SQLAlchemy, PostgreSQL 17 | Core synchronization hub, media storage, auth & biometric streaming |
+| [`Frontend/`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend) | [pawsitive-frontend](https://github.com/enzomtpYT/pawsitive-Frontend) | React 19, TypeScript, Material Web (M3), IndexedDB | Web dashboard with local-first IndexedDB journal & live telemetry |
+| [`WatchApp/`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/WatchApp) | [pawsitive-watchapp](https://github.com/enzomtpYT/pawsitive-WatchApp) | Wearable SDK | Wearable companion for continuous heart rate and biometric sampling |
 
 ---
 
@@ -35,7 +35,7 @@ graph TD
         HostProxy["Optional Existing Host Proxy (Nginx / Traefik / Caddy)"]
     end
 
-    subgraph DockerCompose ["HealthPlatform Unified Stack"]
+    subgraph DockerCompose ["Pawsitive Unified Stack"]
         Gateway["Gateway Proxy (Nginx on :8080)"]
 
         subgraph BackendContainer ["Backend Container (Self-Contained FastAPI)"]
@@ -65,10 +65,10 @@ graph TD
 ## 3. Key Stack Highlights
 
 1. **Zero Runtime Frontend Container**:
-   - The React Web Dashboard is compiled via a multi-stage Docker build inside [`Backend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Backend/Dockerfile) and mounted directly into the FastAPI backend container (`/app/static`).
+   - The React Web Dashboard is compiled via a multi-stage Docker build inside [`Backend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/Dockerfile) and mounted directly into the FastAPI backend container (`/app/static`).
    - FastAPI serves the compiled SPA at `/` with automatic single-page application fallback routing while strictly exempting `/api/`, `/oauth2/`, and `/health`.
 2. **Standalone Frontend Build Available**:
-   - For isolated CDN or Kubernetes deployments, [`Frontend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/HealthPlatform/Frontend/Dockerfile) provides an independent multi-stage Node 22 + Nginx Alpine build.
+   - For isolated CDN or Kubernetes deployments, [`Frontend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend/Dockerfile) provides an independent multi-stage Node 22 + Nginx Alpine build.
 3. **Flexible Reverse Proxy Integration**:
    - Includes a built-in Nginx gateway on `${GATEWAY_PORT:-8080}` configured with WebSocket streaming support (`proxy_read_timeout 86400s;`).
    - Can run standalone or sit cleanly behind pre-existing host reverse proxies (Host Nginx, Traefik, Caddy, Cloudflare Tunnel).
@@ -86,8 +86,8 @@ graph TD
 ### 1. Clone with Submodules
 
 ```sh
-git clone --recurse-submodules https://github.com/enzomtpYT/HealthPlatform.git
-cd HealthPlatform
+git clone --recurse-submodules https://github.com/enzomtpYT/pawsitive.git
+cd pawsitive
 ```
 
 If already cloned without submodules:
