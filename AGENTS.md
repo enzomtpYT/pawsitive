@@ -4,19 +4,20 @@ Welcome to the **Pawsitive** monorepo. This repository coordinates multiple inde
 
 | Submodule | Repository | Description | Specific Agent Rules |
 | :--- | :--- | :--- | :--- |
-| `App/` | [pawsitive-app](https://github.com/enzomtpYT/pawsitive-app) | Mobile client (Flutter, Material You M3, SQLite) | [`App/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/App/agents.md) |
-| `Backend/` | [pawsitive-backend](https://github.com/enzomtpYT/pawsitive-backend) | Cloud synchronization service (FastAPI, Python 3.12, PostgreSQL 17) | [`Backend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/agents.md) |
-| `Frontend/` | [pawsitive-frontend](https://github.com/enzomtpYT/pawsitive-frontend) | Web dashboard (React 19, M3 Web, IndexedDB) | [`Frontend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend/agents.md) |
-| `WatchApp/` | [pawsitive-watchapp](https://github.com/enzomtpYT/pawsitive-watchapp) | Wearable client | See `WatchApp/` |
+| `App/` | [pawsitive-app](https://github.com/enzomtpYT/pawsitive-app) | Mobile client (Flutter, Material You M3, SQLite) | [`App/agents.md`](App/agents.md) |
+| `Backend/` | [pawsitive-backend](https://github.com/enzomtpYT/pawsitive-backend) | Cloud synchronization service (FastAPI, Python 3.12, PostgreSQL 17) | [`Backend/agents.md`](Backend/agents.md) |
+| `Frontend/` | [pawsitive-frontend](https://github.com/enzomtpYT/pawsitive-frontend) | Web dashboard (React 19, M3 Web, IndexedDB) | [`Frontend/agents.md`](Frontend/agents.md) |
+| `WatchApp/` | [pawsitive-watchapp](https://github.com/enzomtpYT/pawsitive-watchapp) | Wearable client | [`WatchApp/agents.md`](WatchApp/agents.md) |
 
 ---
 
 ## 1. Submodule Development Rules
 
-1. **App Domain**: When working inside `App/`, **strictly adhere** to all rules and invariants detailed in [`App/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/App/agents.md).
-2. **Backend Domain**: When working inside `Backend/`, **strictly adhere** to all rules and invariants detailed in [`Backend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/agents.md).
-3. **Frontend Domain**: When working inside `Frontend/`, **strictly adhere** to all rules and invariants detailed in [`Frontend/agents.md`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend/agents.md).
-4. **Git Commits**: Always commit changes inside the respective submodule first, then record the updated submodule commit pointer in the parent repository.
+1. **App Domain**: When working inside `App/`, **strictly adhere** to all rules and invariants detailed in [`App/agents.md`](App/agents.md).
+2. **Backend Domain**: When working inside `Backend/`, **strictly adhere** to all rules and invariants detailed in [`Backend/agents.md`](Backend/agents.md).
+3. **Frontend Domain**: When working inside `Frontend/`, **strictly adhere** to all rules and invariants detailed in [`Frontend/agents.md`](Frontend/agents.md).
+4. **WatchApp Domain**: When working inside `WatchApp/`, **strictly adhere** to all rules and invariants detailed in [`WatchApp/agents.md`](WatchApp/agents.md).
+5. **Git Commits**: Always commit changes inside the respective submodule first, then record the updated submodule commit pointer in the parent repository.
 
 ---
 
@@ -26,19 +27,19 @@ The stack coordinates 4 container services: `db` (PostgreSQL 17), `minio` (S3 ob
 
 ### Invariant 1: Zero Runtime Frontend Container
 - **NEVER** add a standalone frontend container service to `docker-compose.yml`.
-- The Web Dashboard is compiled during the multi-stage Docker build in [`Backend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/Dockerfile) and mounted directly into the Backend container at `/app/static`.
+- The Web Dashboard is compiled during the multi-stage Docker build in [`Backend/Dockerfile`](Backend/Dockerfile) and mounted directly into the Backend container at `/app/static`.
 - FastAPI mounts `/app/static` via `StaticFiles(html=True)` with single-page application fallback routing while strictly exempting `/api/`, `/oauth2/`, and `/health`.
 
 ### Invariant 2: Standalone Frontend Dockerfile
-- Always maintain [`Frontend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend/Dockerfile) as an independent multi-stage build (Node 22 + Nginx Alpine) so that users can deploy the web dashboard on an isolated CDN or separate container cluster without requiring the monorepo root.
+- Always maintain [`Frontend/Dockerfile`](Frontend/Dockerfile) as an independent multi-stage build (Node 22 + Nginx Alpine) so that users can deploy the web dashboard on an isolated CDN or separate container cluster without requiring the monorepo root.
 
 ### Invariant 3: Dual Compose Synchronization
-- Primary configuration is in [`Backend/docker-compose.yml`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/docker-compose.yml) (built with `context: ..`).
-- Root configuration is in [`docker-compose.yml`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/docker-compose.yml) (built with `context: .`).
+- Primary configuration is in [`Backend/docker-compose.yml`](Backend/docker-compose.yml) (built with `context: ..`).
+- Root configuration is in [`docker-compose.yml`](docker-compose.yml) (built with `context: .`).
 - Whenever services, environment variables, or volume mounts are modified, **both** compose files must be kept strictly synchronized.
 
 ### Invariant 4: Reverse Proxy & Gateway Integrity
-- The Nginx gateway configuration lives at [`Backend/nginx/gateway.conf`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/nginx/gateway.conf).
+- The Nginx gateway configuration lives at [`Backend/nginx/gateway.conf`](Backend/nginx/gateway.conf).
 - It must preserve:
   - WebSocket upgrade headers (`Upgrade $http_upgrade`, `Connection $connection_upgrade`)
   - Long read/send timeouts (`proxy_read_timeout 86400s;`, `proxy_send_timeout 86400s;`) to keep wearable telemetry streams open without disconnects
@@ -51,8 +52,18 @@ The stack coordinates 4 container services: `db` (PostgreSQL 17), `minio` (S3 ob
 
 ---
 
-## 3. Strict Brand Anonymity & Wire Compatibility
+## 3. Security, End-to-End Encryption (E2EE) & API Tokens
 
+- **Zero-Knowledge E2EE Architecture**:
+  - Client-side encryption is AES-256-GCM.
+  - Data Encryption Keys (DEKs) are wrapped with PBKDF2 passphrase keys (`phrase` slot) and device-specific keys (`device:<uuid>`).
+  - Server stores only wrapped blobs in `/api/v1/e2ee/slots` and never learns the user's plaintext passphrase or unencrypted sync data.
+  - Overwriting an existing phrase slot returns `409 Conflict` unless explicit `force_reset=true` is provided.
+  - Clients and services must never double-encrypt payloads that already contain AES-256-GCM ciphertext markers.
+- **Personal Access Tokens (`paw_pat_...`)**:
+  - Scoped PAT tokens use a `paw_pat_` prefix with a 12-character random prefix followed by a cryptographically secure token body.
+  - Stored exclusively as SHA-256 hashes in the database.
+  - Scopes: `sync:read`, `sync:write`, `backup:all`, `media:all`, `settings:all`, `e2ee:read`, `e2ee:write`, `e2ee:all`, `heart_rate:read`, `heart_rate:write`, `heart_rate:all`.
 - **Zero Proprietary Brand Mentions**: NEVER mention third-party streaming/telemetry brand names in any file, comment, variable name, commit message, or documentation.
 - **100% Wire Protocol Compatibility**: Maintain silent wire-level compatibility for wearable streaming monitors, broadcast widgets, and OBS overlays:
   - WebSocket telemetry: `ws://<host>/api/v1/data/real_time?access_token=<token>`
@@ -76,9 +87,14 @@ Before completing any task touching the monorepo or Docker stack, execute and ve
    ```sh
    cd Backend && uv run poe check
    ```
-   *(Must pass: ruff check, ruff format, ty check, vulture deadcode, and all pytest tests)*
+   *(Must pass: ruff check, ruff format, ty check, vulture deadcode, and all 20 pytest tests)*
 3. **Frontend Quality Suite**:
    ```sh
    cd Frontend && npm run check
    ```
    *(Must pass: oxlint, tsc --noEmit, knip deadcode, and vite build)*
+4. **App Quality Suite**:
+   ```sh
+   cd App && flutter analyze && flutter test -j 1
+   ```
+   *(Must pass: flutter analyze with 0 issues, and all 28 unit/widget tests)*

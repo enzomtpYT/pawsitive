@@ -14,10 +14,10 @@ Pawsitive coordinates multiple independent git repositories wired in as **git su
 
 | Path | Repository | Technology Stack | Purpose |
 | :--- | :--- | :--- | :--- |
-| [`App/`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/App) | [pawsitive-app](https://github.com/enzomtpYT/pawsitive-App) | Flutter 3.32+, Material You M3, SQLite | Offline-first mobile client for Android & iOS |
-| [`Backend/`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend) | [pawsitive-backend](https://github.com/enzomtpYT/pawsitive-Backend) | FastAPI, Python 3.12, SQLAlchemy, PostgreSQL 17 | Core synchronization hub, media storage, auth & biometric streaming |
-| [`Frontend/`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend) | [pawsitive-frontend](https://github.com/enzomtpYT/pawsitive-Frontend) | React 19, TypeScript, Material Web (M3), IndexedDB | Web dashboard with local-first IndexedDB journal & live telemetry |
-| [`WatchApp/`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/WatchApp) | [pawsitive-watchapp](https://github.com/enzomtpYT/pawsitive-WatchApp) | Wearable SDK | Wearable companion for continuous heart rate and biometric sampling |
+| [`App/`](App/) | [pawsitive-app](https://github.com/enzomtpYT/pawsitive-App) | Flutter 3.32+, Material You M3, SQLite | Offline-first mobile client for Android & iOS |
+| [`Backend/`](Backend/) | [pawsitive-backend](https://github.com/enzomtpYT/pawsitive-Backend) | FastAPI, Python 3.12, SQLAlchemy, PostgreSQL 17 | Core synchronization hub, media storage, auth & biometric streaming |
+| [`Frontend/`](Frontend/) | [pawsitive-frontend](https://github.com/enzomtpYT/pawsitive-Frontend) | React 19, TypeScript, Material Web (M3), IndexedDB | Web dashboard with local-first IndexedDB journal & live telemetry |
+| [`WatchApp/`](WatchApp/) | [pawsitive-watchapp](https://github.com/enzomtpYT/pawsitive-WatchApp) | Wearable SDK | Wearable companion for continuous heart rate and biometric sampling |
 
 ---
 
@@ -48,16 +48,16 @@ graph TD
         MinIO[("MinIO S3 Storage (minio:9000 / console:9001)")]
     end
 
-    Clients -->|Direct or via SSL| HostProxy
-    Clients -.->|Direct :8080| Gateway
-    HostProxy -->|proxy_pass :8080| Gateway
-    HostProxy -.->|Direct :8000 (Bypass Gateway)| BackendContainer
+    Clients -->|"Direct or via SSL"| HostProxy
+    Clients -.->|"Direct :8080"| Gateway
+    HostProxy -->|"proxy_pass :8080"| Gateway
+    HostProxy -.->|"Direct :8000 (Bypass Gateway)"| BackendContainer
 
-    Gateway -->|Reverse Proxy All Traffic| BackendContainer
+    Gateway -->|"Reverse Proxy All Traffic"| BackendContainer
 
-    BackendContainer -->|Asyncpg Connection Pool| DB
-    BackendContainer -->|Boto3 S3 Client (Optional)| MinIO
-    MinIO -.->|Console :9001| Clients
+    BackendContainer -->|"Asyncpg Connection Pool"| DB
+    BackendContainer -->|"Boto3 S3 Client (Optional)"| MinIO
+    MinIO -.->|"Console :9001"| Clients
 ```
 
 ---
@@ -65,15 +65,20 @@ graph TD
 ## 3. Key Stack Highlights
 
 1. **Zero Runtime Frontend Container**:
-   - The React Web Dashboard is compiled via a multi-stage Docker build inside [`Backend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Backend/Dockerfile) and mounted directly into the FastAPI backend container (`/app/static`).
+   - The React Web Dashboard is compiled via a multi-stage Docker build inside [`Backend/Dockerfile`](Backend/Dockerfile) and mounted directly into the FastAPI backend container (`/app/static`).
    - FastAPI serves the compiled SPA at `/` with automatic single-page application fallback routing while strictly exempting `/api/`, `/oauth2/`, and `/health`.
 2. **Standalone Frontend Build Available**:
-   - For isolated CDN or Kubernetes deployments, [`Frontend/Dockerfile`](file:///d:/enzomtp/Desktop/Code/Applis/Pawsitive/Frontend/Dockerfile) provides an independent multi-stage Node 22 + Nginx Alpine build.
+   - For isolated CDN or Kubernetes deployments, [`Frontend/Dockerfile`](Frontend/Dockerfile) provides an independent multi-stage Node 22 + Nginx Alpine build.
 3. **Flexible Reverse Proxy Integration**:
    - Includes a built-in Nginx gateway on `${GATEWAY_PORT:-8080}` configured with WebSocket streaming support (`proxy_read_timeout 86400s;`).
    - Can run standalone or sit cleanly behind pre-existing host reverse proxies (Host Nginx, Traefik, Caddy, Cloudflare Tunnel).
-4. **Silent Biometric & Wearable Wire Compatibility**:
+4. **Zero-Knowledge End-to-End Encryption (E2EE)**:
+   - Full AES-256-GCM client-side encryption. Plaintext is never stored on the server.
+   - Passphrase-wrapped Data Encryption Keys (PBKDF2) and device enrollment slots (`/api/v1/e2ee/slots`) allow seamless cross-device synchronization without vendor escrow.
+5. **Silent Biometric & Wearable Wire Compatibility**:
    - Full wire-protocol compatibility for wearable streaming, broadcast widgets, and OBS overlays (`ws://<host>/api/v1/data/real_time`, `/api/v1/data`, `/api/v1/data/heart_rate/latest`, `/api/v1/token/validate`, `/oauth2/revoke`).
+6. **Scoped Personal Access Tokens (`paw_pat_...`)**:
+   - Cryptographically hashed API tokens (SHA-256) with granular permission scopes (`sync:read`, `sync:write`, `backup:all`, `media:all`, `settings:all`, `e2ee:all`, `heart_rate:all`).
 
 ---
 
@@ -226,11 +231,14 @@ git push origin main
 Before pushing changes, run the quality verification suite across all submodules:
 
 ```sh
-# Backend verification (lint, format, ty typecheck, vulture deadcode, tests)
+# Backend verification (lint, format, ty typecheck, vulture deadcode, 20 pytest tests)
 cd Backend && uv run poe check && cd ..
 
 # Frontend verification (oxlint, tsc, knip deadcode, vite build)
 cd Frontend && npm run check && cd ..
+
+# App verification (flutter analyze, flutter unit tests)
+cd App && flutter analyze && flutter test -j 1 && cd ..
 
 # Validate Docker Compose configurations
 docker compose config
