@@ -62,6 +62,8 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      HYPERATE_KEY: ${HYPERATE_KEY:-${hyperate_key:-}}
+      hyperate_key: ${hyperate_key:-${HYPERATE_KEY:-}}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:

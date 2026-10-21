@@ -75,6 +75,7 @@ The stack coordinates 4 container services: `db` (PostgreSQL 17), `minio` (S3 ob
   - Backend exposes `/health` with versioning metadata: `{"version": "1.0.0", "protocol_version": 1, "min_client_version": "1.0.0", ...}`.
   - When clients (Mobile Flutter App & Frontend Web UI) sync or load Settings, they query `/health` and compare versions.
   - Settings views must present a version footer with client version, server version, and live compatibility status indicator ("Compatible", "Update Required", "Offline / Standalone").
+  - **Version Sync Invariant**: Whenever bumping the app version in `package.json` or `pubspec.yaml`, you MUST update the displayed version in the respective Settings footer (`SettingsView.tsx` for web, `settings_screen.dart` for mobile) and the internal `clientVersion` check in `syncService.ts` / `sync_service.dart`.
   - `min_client_version` bump enforces hard client upgrades when wire breaking changes occur.
 - **Zero Proprietary Brand Mentions**: NEVER mention third-party streaming/telemetry brand names in any file, comment, variable name, commit message, or documentation.
 - **100% Wire Protocol Compatibility**: Maintain silent wire-level compatibility for wearable streaming monitors, broadcast widgets, and OBS overlays:
