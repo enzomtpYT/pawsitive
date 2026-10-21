@@ -63,7 +63,19 @@ The stack coordinates 4 container services: `db` (PostgreSQL 17), `minio` (S3 ob
 - **Personal Access Tokens (`paw_pat_...`)**:
   - Scoped PAT tokens use a `paw_pat_` prefix with a 12-character random prefix followed by a cryptographically secure token body.
   - Stored exclusively as SHA-256 hashes in the database.
-  - Scopes: `sync:read`, `sync:write`, `backup:all`, `media:all`, `settings:all`, `e2ee:read`, `e2ee:write`, `e2ee:all`, `heart_rate:read`, `heart_rate:write`, `heart_rate:all`.
+  - **5 Primary Intent-Based Scopes**:
+    - `telemetry:write`: Ingest live wearable heart rate & sensor telemetry (Smartwatches, Gadgetbridge, BLE). Zero diary access.
+    - `telemetry:read`: Read live & historical heart rate data (Watchfaces, external dashboards).
+    - `diary:read`: Read-only access to entries, tags, photos, and E2EE key slots.
+    - `diary:sync`: Full two-way sync for entries, photos, taxonomy, settings, and E2EE key slots (Mobile and companion apps).
+    - `backup:export`: Export encrypted account backup snapshots (Automated NAS/cron backups).
+    - `*`: Full administrative account access (including creating/revoking tokens).
+  - **Backwards-Compatible Aliases**: Legacy granular scopes (`sync:read`, `sync:write`, `heart_rate:read`, `heart_rate:write`, `backup:all`, `media:all`, `settings:all`, `e2ee:read`, `e2ee:write`, `e2ee:all`) remain mapped in `SCOPE_ALIASES` so existing tokens never break.
+- **Client & Server Protocol Version Handshake Contract**:
+  - Backend exposes `/health` with versioning metadata: `{"version": "1.0.0", "protocol_version": 1, "min_client_version": "1.0.0", ...}`.
+  - When clients (Mobile Flutter App & Frontend Web UI) sync or load Settings, they query `/health` and compare versions.
+  - Settings views must present a version footer with client version, server version, and live compatibility status indicator ("Compatible", "Update Required", "Offline / Standalone").
+  - `min_client_version` bump enforces hard client upgrades when wire breaking changes occur.
 - **Zero Proprietary Brand Mentions**: NEVER mention third-party streaming/telemetry brand names in any file, comment, variable name, commit message, or documentation.
 - **100% Wire Protocol Compatibility**: Maintain silent wire-level compatibility for wearable streaming monitors, broadcast widgets, and OBS overlays:
   - WebSocket telemetry: `ws://<host>/api/v1/data/real_time?access_token=<token>`

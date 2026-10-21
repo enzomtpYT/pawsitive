@@ -78,7 +78,11 @@ graph TD
 5. **Silent Biometric & Wearable Wire Compatibility**:
    - Full wire-protocol compatibility for wearable streaming, broadcast widgets, and OBS overlays (`ws://<host>/api/v1/data/real_time`, `/api/v1/data`, `/api/v1/data/heart_rate/latest`, `/api/v1/token/validate`, `/oauth2/revoke`).
 6. **Scoped Personal Access Tokens (`paw_pat_...`)**:
-   - Cryptographically hashed API tokens (SHA-256) with granular permission scopes (`sync:read`, `sync:write`, `backup:all`, `media:all`, `settings:all`, `e2ee:all`, `heart_rate:all`).
+   - Cryptographically hashed API tokens (SHA-256) with 5 intent-based scopes (`telemetry:write`, `telemetry:read`, `diary:read`, `diary:sync`, `backup:export`, and full access `*`).
+   - Ensures strict least privilege (e.g. smartwatches get `telemetry:write` and cannot read or tamper with diary entries) with 100% backward compatibility for legacy granular scopes.
+7. **Protocol Versioning & Client Compatibility Contract**:
+   - Backend `/health` endpoint exposes `version`, integer `protocol_version`, and `min_client_version`.
+   - Mobile and Web Settings views display live version footers with real-time compatibility indicators ("Compatible", "Update Required", "Offline / Standalone"), preventing silent protocol drift.
 
 ---
 
