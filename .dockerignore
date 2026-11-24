@@ -1,0 +1,20 @@
+# Exclude git metadata, unrelated mobile/watch submodules, and local build caches
+.git
+**/.git
+App
+WatchApp
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+Frontend/dist
+Frontend/coverage
+Backend/tests
+Backend/local_media
+Backend/*.db
+.env
+.antigravity-migration-trigger
+migrated_history.txt
