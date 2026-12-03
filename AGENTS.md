@@ -18,6 +18,7 @@ Welcome to the **Pawsitive** monorepo. This repository coordinates multiple inde
 3. **Frontend Domain**: When working inside `Frontend/`, **strictly adhere** to all rules and invariants detailed in [`Frontend/agents.md`](Frontend/agents.md).
 4. **WatchApp Domain**: When working inside `WatchApp/`, **strictly adhere** to all rules and invariants detailed in [`WatchApp/agents.md`](WatchApp/agents.md).
 5. **Git Commits**: Always commit changes inside the respective submodule first, then record the updated submodule commit pointer in the parent repository.
+6. **Wear OS Companion Identity & Signing Invariant**: Both `App/` and `WatchApp/` MUST share `applicationId = "com.enzomtp.pawsitive"` (WatchApp keeps Kotlin `namespace = "party.enzomtp.pawsitive.watch"`) and MUST be signed with the **exact same Android keystore** (e.g. `~/.android/debug.keystore` for local builds, or the same production release keystore). Google Play Services Wear OS Data Layer (`DataClient`/`MessageClient`) silently drops Bluetooth sync (`/pawsitive/config`, `/pawsitive/request_config`, `/pawsitive/mood_checkin`, `/pawsitive/telemetry_relay`) if either `applicationId` or signing certificate differs.
 
 ---
 
