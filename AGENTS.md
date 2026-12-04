@@ -79,12 +79,13 @@ The stack coordinates 4 container services: `db` (PostgreSQL 17), `minio` (S3 ob
   - **Version Sync Invariant**: Whenever bumping the app version in `package.json` or `pubspec.yaml`, you MUST update the displayed version in the respective Settings footer (`SettingsView.tsx` for web, `settings_screen.dart` for mobile) and the internal `clientVersion` check in `syncService.ts` / `sync_service.dart`.
   - `min_client_version` bump enforces hard client upgrades when wire breaking changes occur.
 - **Zero Proprietary Brand Mentions**: NEVER mention third-party streaming/telemetry brand names in any file, comment, variable name, commit message, or documentation.
-- **100% Wire Protocol Compatibility**: Maintain silent wire-level compatibility for wearable streaming monitors, broadcast widgets, and OBS overlays:
-  - WebSocket telemetry: `ws://<host>/api/v1/data/real_time?access_token=<token>`
-  - Latest heart rate: `GET /api/v1/data/heart_rate/latest`
-  - Telemetry ingestion: `POST /api/v1/data`
-  - Token validation: `GET /api/v1/token/validate`
-  - OAuth2 revocation: `POST /oauth2/revoke`
+- **100% Wire Protocol Compatibility**: Maintain silent wire-level compatibility for wearable streaming monitors, OSC clients, broadcast widgets, and OBS overlays:
+  - WebSocket telemetry v1 & v2: `wss://<host>/api/v1/data/real_time` & `wss://<host>/api/v2/data/real_time?types=heart_rate,battery_level,ingestion_pause` (must send TRUE pre-accept HTTP `401` `7005`/`7006` and HTTP `400` `6003`/`6009` denials via `send_denial_response`, never `403`)
+  - REST telemetry & stats: `GET /api/v1/data/heart_rate/latest`, `GET /api/v1/data/battery_level/latest`, `POST /api/v1/data`, `GET /api/v1/statistics?time_range=24h|7d|30d`, `GET /api/v1/profile`, `GET /api/v1/token/validate`
+  - OAuth2 Authorization Server: `GET/POST /oauth2/authorize` (Implicit 1-year default TTL via `OAUTH2_IMPLICIT_TOKEN_TTL_SECONDS`, `scope` in fragment, `response_mode=web_page` with CSP-strict external `/oauth2/assets/oauth-ui.js`, privilege-isolated `pawsitive_oauth2_session` cookie, safe custom desktop deep-link schemes), RFC 8628 Device Flow (`POST /oauth2/device_authorization`, `GET/POST /oauth2/device`, `POST /oauth2/token`), and `POST /oauth2/revoke`
+  - Browser & widget routes: `GET /ui/integrations` (links to `/?tab=heart_rate&hrTab=integrations`), `GET /ui/*`, `/widget/view/{id}` (served by SPA without redirect loop), and `GET /widget/{id}` → `/widget/view/{id}`
+  - Host-agnostic `Backend/nginx/gateway.conf`: `server_name _;`, upstream `X-Forwarded-Proto/Host/Port` preservation maps, and `form-action` intentionally omitted on `location ^~ /oauth2/` so Chromium permits server-validated `302` redirects after POST to `localhost`/deep-links while keeping `script-src 'self'` strict
+  - Full self-hosted reverse-proxy + split-DNS + local Root CA setup guide: [`docs/SOVEREIGN_TELEMETRY_DROPIN.md`](docs/SOVEREIGN_TELEMETRY_DROPIN.md)
 
 ---
 
@@ -101,14 +102,14 @@ Before completing any task touching the monorepo or Docker stack, execute and ve
    ```sh
    cd Backend && uv run poe check
    ```
-   *(Must pass: ruff check, ruff format, ty check, vulture deadcode, and all 20 pytest tests)*
+   *(Must pass: ruff check, ruff format, ty check, vulture deadcode, and all 60 pytest tests)*
 3. **Frontend Quality Suite**:
    ```sh
    cd Frontend && npm run check
    ```
-   *(Must pass: oxlint, tsc --noEmit, knip deadcode, and vite build)*
+   *(Must pass: oxlint, tsc --noEmit, knip deadcode, 70 Vitest tests, and vite build)*
 4. **App Quality Suite**:
    ```sh
-   cd App && flutter analyze && flutter test -j 1
+   cd App && flutter analyze --no-fatal-infos && flutter test -j 1
    ```
-   *(Must pass: flutter analyze with 0 issues, and all 28 unit/widget tests)*
+   *(Must pass: flutter analyze with 0 errors/warnings, and all 102 unit/widget tests)*

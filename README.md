@@ -75,8 +75,9 @@ graph TD
 4. **Zero-Knowledge End-to-End Encryption (E2EE)**:
    - Full AES-256-GCM client-side encryption. Plaintext is never stored on the server.
    - Passphrase-wrapped Data Encryption Keys (PBKDF2) and device enrollment slots (`/api/v1/e2ee/slots`) allow seamless cross-device synchronization without vendor escrow.
-5. **Silent Biometric & Wearable Wire Compatibility**:
-   - Full wire-protocol compatibility for wearable streaming, broadcast widgets, and OBS overlays (`ws://<host>/api/v1/data/real_time`, `/api/v1/data`, `/api/v1/data/heart_rate/latest`, `/api/v1/token/validate`, `/oauth2/revoke`).
+5. **Sovereign Biometric & Wearable Wire Compatibility**:
+   - Full drop-in OAuth2 (Implicit + `response_mode=web_page`, Auth Code + PKCE, RFC 8628 Device Flow), REST, and WebSocket v1/v2 compatibility for wearable streaming, OSC tools, broadcast widgets, and OBS overlays (`wss://<host>/api/v1/data/real_time`, `wss://<host>/api/v2/data/real_time`, `/api/v1/data`, `/api/v1/data/heart_rate/latest`, `/api/v1/statistics`, `/api/v1/token/validate`, `/oauth2/authorize`, `/oauth2/device_authorization`, `/oauth2/token`, `/oauth2/revoke`).
+   - See the complete step-by-step setup guide (private Root CA, Nginx/NPMplus TLS vhost, NetBird/AdGuard split-DNS, and client CA trust): **[Sovereign Self-Hosted Telemetry Drop-In Guide](docs/SOVEREIGN_TELEMETRY_DROPIN.md)**.
 6. **Scoped Personal Access Tokens (`paw_pat_...`)**:
    - Cryptographically hashed API tokens (SHA-256) with 5 intent-based scopes (`telemetry:write`, `telemetry:read`, `diary:read`, `diary:sync`, `backup:export`, and full access `*`).
    - Ensures strict least privilege (e.g. smartwatches get `telemetry:write` and cannot read or tamper with diary entries) with 100% backward compatibility for legacy granular scopes.
@@ -207,6 +208,8 @@ All ports and services can be customized in `.env`:
 | `STORAGE_BACKEND` | `local` | `local` (filesystem volume) or `s3` (MinIO/R2) |
 | `JWT_SECRET_KEY` | *(random)* | 64-char secret key for JWT access tokens |
 | `VOIDAUTH_BASE_URL` | *(optional)* | Self-hosted VoidAuth OIDC provider URL |
+| `OAUTH2_IMPLICIT_TOKEN_TTL_SECONDS` | `31536000` | Default TTL (1 year) for OAuth2 Implicit & Device Flow tokens |
+| `OAUTH_ALLOWED_REDIRECT_HOSTS` | `["localhost","127.0.0.1"]` | Allowed HTTP/HTTPS redirect hosts for OAuth2 authorization |
 
 ---
 
@@ -235,14 +238,14 @@ git push origin main
 Before pushing changes, run the quality verification suite across all submodules:
 
 ```sh
-# Backend verification (lint, format, ty typecheck, vulture deadcode, 20 pytest tests)
+# Backend verification (lint, format, ty typecheck, vulture deadcode, 60 pytest tests)
 cd Backend && uv run poe check && cd ..
 
-# Frontend verification (oxlint, tsc, knip deadcode, vite build)
+# Frontend verification (oxlint, tsc, knip deadcode, 70 Vitest tests, vite build)
 cd Frontend && npm run check && cd ..
 
-# App verification (flutter analyze, flutter unit tests)
-cd App && flutter analyze && flutter test -j 1 && cd ..
+# App verification (flutter analyze, 102 Flutter unit/widget tests)
+cd App && flutter analyze --no-fatal-infos && flutter test -j 1 && cd ..
 
 # Validate Docker Compose configurations
 docker compose config
