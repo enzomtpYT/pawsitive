@@ -6,6 +6,9 @@
 
 > Unified, private health tracking ecosystem coordinating offline-first mobile applications, wearable biometric streaming, local-first web dashboards, and self-hosted cloud synchronization with zero third-party telemetry.
 
+> [!WARNING]
+> **AI-Generated ("Vibecoded") Software:** This project has been heavily vibecoded with AI assistance. It has **not** undergone a formal security audit and may contain bugs, architectural flaws, or security vulnerabilities. Use at your own risk and review the code before relying on it in production or with sensitive data.
+
 ---
 
 ## 1. Monorepo Architecture & Submodules
